@@ -9,6 +9,8 @@ export default function App() {
   const [editingConfig, setEditingConfig] = useState(false);
   const [editHost, setEditHost] = useState('');
   const [editPort, setEditPort] = useState('');
+  const [editProxyHost, setEditProxyHost] = useState('');
+  const [editProxyPort, setEditProxyPort] = useState('');
   const [status, setStatus] = useState<ProxyStatus>({ running: false, capturing: false, activeModel: null });
   const [sessions, setSessions] = useState<SessionMeta[]>([]);
   const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null);
@@ -169,16 +171,23 @@ export default function App() {
   };
 
   const handleSaveConfig = () => {
-    api.updateConfig({ targetHost: editHost, targetPort: parseInt(editPort, 10) }).then(c => {
+    api.updateConfig({
+      targetHost: editHost,
+      targetPort: parseInt(editPort, 10),
+      proxyHost: editProxyHost,
+      proxyPort: parseInt(editProxyPort, 10),
+    }).then(c => {
       setConfig(c);
       setEditingConfig(false);
-    }).catch(() => showError('Failed to save config'));
+    }).catch((err: any) => showError(err.message || 'Failed to save config'));
   };
 
   const startEditingConfig = () => {
     if (config) {
       setEditHost(config.targetHost);
       setEditPort(String(config.targetPort));
+      setEditProxyHost(config.proxyHost || '');
+      setEditProxyPort(String(config.proxyPort));
     }
     setEditingConfig(true);
   };
@@ -204,28 +213,49 @@ export default function App() {
         </div>
         <div className="header-center">
           {config && !editingConfig && (
-            <span className="target-url" onClick={startEditingConfig} title="Click to edit target">
-              {config.targetHost}:{config.targetPort}
+            <span className="target-url endpoint-summary" onClick={startEditingConfig} title="Click to edit target and proxy settings">
+              <span className="endpoint-line">Target {config.targetHost}:{config.targetPort}</span>
+              <span className="endpoint-line">Proxy {config.proxyHost || '*'}:{config.proxyPort}</span>
               <span className="edit-icon">✎</span>
             </span>
           )}
           {config && editingConfig && (
-            <span className="target-url editing">
-              <input
-                className="host-input"
-                value={editHost}
-                onChange={e => setEditHost(e.target.value)}
-                placeholder="host"
-              />
-              <span className="sep">:</span>
-              <input
-                className="port-input"
-                value={editPort}
-                onChange={e => setEditPort(e.target.value)}
-                placeholder="port"
-              />
-              <button className="small primary" onClick={handleSaveConfig}>✓</button>
-              <button className="small" onClick={() => setEditingConfig(false)}>✗</button>
+            <span className="target-url editing config-editor">
+              <span className="config-row">
+                <span className="config-label">Target</span>
+                <input
+                  className="host-input"
+                  value={editHost}
+                  onChange={e => setEditHost(e.target.value)}
+                  placeholder="host"
+                />
+                <span className="sep">:</span>
+                <input
+                  className="port-input"
+                  value={editPort}
+                  onChange={e => setEditPort(e.target.value)}
+                  placeholder="port"
+                />
+              </span>
+              <span className="config-row">
+                <span className="config-label">Proxy</span>
+                <input
+                  className="host-input proxy-host-input"
+                  value={editProxyHost}
+                  onChange={e => setEditProxyHost(e.target.value)}
+                  placeholder="all interfaces"
+                  title="Leave blank to listen on all interfaces"
+                />
+                <span className="sep">:</span>
+                <input
+                  className="port-input"
+                  value={editProxyPort}
+                  onChange={e => setEditProxyPort(e.target.value)}
+                  placeholder="port"
+                />
+                <button className="small primary" onClick={handleSaveConfig}>✓</button>
+                <button className="small" onClick={() => setEditingConfig(false)}>✗</button>
+              </span>
             </span>
           )}
         </div>

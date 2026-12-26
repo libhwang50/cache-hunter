@@ -51,14 +51,21 @@ export function createApp(engine: ProxyEngine, dataDir: string = DATA_DIR, broad
   // Config
   app.get('/api/config', (_req: Request, res: Response) => {
     const cfg = engine.getConfig()
-    res.json({ targetHost: cfg.targetHost, targetPort: cfg.targetPort, proxyPort: cfg.proxyPort })
+    res.json({ targetHost: cfg.targetHost, targetPort: cfg.targetPort, proxyHost: cfg.proxyHost, proxyPort: cfg.proxyPort })
   })
 
   app.put('/api/config', (req: Request, res: Response) => {
-    const { targetHost, targetPort, proxyPort } = req.body
+    const { targetHost, targetPort, proxyHost, proxyPort } = req.body
     const updates: any = {}
     if (targetHost) updates.targetHost = targetHost
     if (targetPort) updates.targetPort = parseInt(targetPort, 10)
+    if (proxyHost !== undefined) {
+      if (typeof proxyHost !== 'string') {
+        res.status(400).json({ error: 'proxyHost must be a string' })
+        return
+      }
+      updates.proxyHost = proxyHost
+    }
     if (proxyPort !== undefined) updates.proxyPort = parseInt(proxyPort, 10)
     try {
       engine.updateConfig(updates)
@@ -68,7 +75,7 @@ export function createApp(engine: ProxyEngine, dataDir: string = DATA_DIR, broad
     }
     const cfg = engine.getConfig()
     saveProxyConfig(dataDir, cfg)
-    res.json({ targetHost: cfg.targetHost, targetPort: cfg.targetPort, proxyPort: cfg.proxyPort })
+    res.json({ targetHost: cfg.targetHost, targetPort: cfg.targetPort, proxyHost: cfg.proxyHost, proxyPort: cfg.proxyPort })
   })
 
   // Proxy

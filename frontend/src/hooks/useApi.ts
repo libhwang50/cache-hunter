@@ -21,6 +21,7 @@ export interface ProxyStatus {
 export interface Config {
   targetHost: string;
   targetPort: number;
+  proxyHost?: string;
   proxyPort: number;
 }
 
@@ -58,7 +59,7 @@ export interface ThreadInfo {
 
 export const api = {
   getConfig: () => request<Config>('/config'),
-  updateConfig: (cfg: { targetHost?: string; targetPort?: number }) =>
+  updateConfig: (cfg: { targetHost?: string; targetPort?: number; proxyHost?: string; proxyPort?: number }) =>
     request<Config>('/config', { method: 'PUT', body: JSON.stringify(cfg) }),
 
   proxyStart: () => request<{ running: boolean }>('/proxy/start', { method: 'POST' }),

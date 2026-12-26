@@ -31,7 +31,7 @@ describe('API Endpoints', () => {
     const { ProxyEngine } = await import('./proxy-engine.js');
     const { createApp } = await import('./app.js');
 
-    const engine = new ProxyEngine({ targetHost: 'localhost', targetPort: 8765, proxyPort: 0 });
+    const engine = new ProxyEngine({ targetHost: 'localhost', targetPort: 8765, proxyHost: '127.0.0.1', proxyPort: 0 });
     const app = createApp(engine, TEST_DATA_DIR);
 
     server = await new Promise<any>((resolve) => {
@@ -51,22 +51,27 @@ describe('API Endpoints', () => {
     expect(status).toBe(200);
     expect(body.targetHost).toBe('localhost');
     expect(body.targetPort).toBe(8765);
+    expect(body.proxyHost).toBe('127.0.0.1');
   });
 
   it('PUT /api/config updates config and persists to disk', async () => {
     const { status, body } = await fetchJson(`${baseUrl}/api/config`, {
       method: 'PUT',
-      body: JSON.stringify({ targetHost: '10.0.0.1', targetPort: 8080 }),
+      body: JSON.stringify({ targetHost: '10.0.0.1', targetPort: 8080, proxyHost: '0.0.0.0', proxyPort: 8888 }),
     });
     expect(status).toBe(200);
     expect(body.targetHost).toBe('10.0.0.1');
     expect(body.targetPort).toBe(8080);
+    expect(body.proxyHost).toBe('0.0.0.0');
+    expect(body.proxyPort).toBe(8888);
 
     const configPath = getConfigPath(TEST_DATA_DIR);
     expect(existsSync(configPath)).toBe(true);
     const saved = JSON.parse(readFileSync(configPath, 'utf-8'));
     expect(saved.targetHost).toBe('10.0.0.1');
     expect(saved.targetPort).toBe(8080);
+    expect(saved.proxyHost).toBe('0.0.0.0');
+    expect(saved.proxyPort).toBe(8888);
   });
 
   it('PUT /api/config while running retargets the live proxy and persists', async () => {

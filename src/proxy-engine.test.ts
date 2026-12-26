@@ -76,6 +76,17 @@ describe('ProxyEngine', () => {
     expect(engine.running).toBe(false)
   })
 
+  it('should listen on the configured proxy host', async () => {
+    const engine = new ProxyEngine({ targetHost: 'localhost', targetPort, proxyHost: '127.0.0.1', proxyPort: 0 })
+    await engine.start()
+
+    const address = (engine as any).server.address() as AddressInfo
+    expect(address.address).toBe('127.0.0.1')
+    expect(engine.getConfig().proxyHost).toBe('127.0.0.1')
+
+    await engine.stop()
+  })
+
   it('should emit start and stop events', async () => {
     const engine = new ProxyEngine({ targetHost: 'localhost', targetPort, proxyPort: 0 })
     const events: string[] = []
@@ -187,10 +198,11 @@ describe('ProxyEngine', () => {
 
   it('should update config only when not running', () => {
     const engine = new ProxyEngine({ targetHost: 'localhost', targetPort: 8000, proxyPort: 8080 })
-    engine.updateConfig({ targetHost: '10.0.0.1', targetPort: 9000 })
+    engine.updateConfig({ targetHost: '10.0.0.1', targetPort: 9000, proxyHost: '127.0.0.1' })
     const cfg = engine.getConfig()
     expect(cfg.targetHost).toBe('10.0.0.1')
     expect(cfg.targetPort).toBe(9000)
+    expect(cfg.proxyHost).toBe('127.0.0.1')
   })
 
   it('should retarget a running proxy and route traffic to the new target', async () => {
@@ -244,6 +256,13 @@ describe('ProxyEngine', () => {
     const engine = new ProxyEngine({ targetHost: 'localhost', targetPort, proxyPort: 0 })
     await engine.start()
     expect(() => engine.updateConfig({ proxyPort: 9999 })).toThrow('Cannot change proxy port while proxy is running')
+    await engine.stop()
+  })
+
+  it('should throw when changing proxy host while running', async () => {
+    const engine = new ProxyEngine({ targetHost: 'localhost', targetPort, proxyHost: '127.0.0.1', proxyPort: 0 })
+    await engine.start()
+    expect(() => engine.updateConfig({ proxyHost: '0.0.0.0' })).toThrow('Cannot change proxy host while proxy is running')
     await engine.stop()
   })
 })

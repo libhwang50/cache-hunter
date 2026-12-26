@@ -4,6 +4,7 @@ import { join } from 'path'
 export interface StoredProxyConfig {
   targetHost: string
   targetPort: number
+  proxyHost?: string
   proxyPort: number
 }
 
@@ -19,11 +20,14 @@ export function loadProxyConfig(dataDir: string, envFallback: StoredProxyConfig)
     try {
       const raw = readFileSync(path, 'utf-8')
       const parsed = JSON.parse(raw) as Partial<StoredProxyConfig>
-      return {
+      const config: StoredProxyConfig = {
         targetHost: parsed.targetHost ?? envFallback.targetHost,
         targetPort: parsed.targetPort ?? envFallback.targetPort,
         proxyPort: parsed.proxyPort ?? envFallback.proxyPort,
       }
+      const proxyHost = parsed.proxyHost ?? envFallback.proxyHost
+      if (proxyHost !== undefined) config.proxyHost = proxyHost
+      return config
     } catch {
       // corrupt file, fall through
     }

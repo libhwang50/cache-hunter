@@ -57,6 +57,39 @@
   background: var(--bg-tertiary);
 }
 
+.endpoint-summary {
+  display: inline-block;
+  text-align: left;
+}
+
+.endpoint-line {
+  display: block;
+}
+
+.config-editor {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  text-align: left;
+}
+
+.config-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.config-label {
+  width: 42px;
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+.target-url .proxy-host-input {
+  width: 160px;
+}
+
 .target-url .host-input {
   width: 160px;
 }

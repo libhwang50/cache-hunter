@@ -12,7 +12,9 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = join(__dirname, '..');
 const DATA_DIR = join(PROJECT_ROOT, 'data');
 
+const WEB_HOST = process.env.WEB_HOST;
 const WEB_PORT = parseInt(process.env.WEB_PORT || '4000', 10);
+const PROXY_HOST_ENV = process.env.PROXY_HOST;
 const PROXY_PORT_ENV = parseInt(process.env.PROXY_PORT || '8787', 10);
 
 setDataDir(DATA_DIR);
@@ -20,6 +22,7 @@ setDataDir(DATA_DIR);
 const envDefaults = {
   targetHost: process.env.TARGET_HOST || '127.0.0.1',
   targetPort: parseInt(process.env.TARGET_PORT || '8000', 10),
+  proxyHost: PROXY_HOST_ENV,
   proxyPort: PROXY_PORT_ENV,
 };
 
@@ -28,6 +31,7 @@ const persisted = loadProxyConfig(DATA_DIR, envDefaults);
 const engine = new ProxyEngine({
   targetHost: persisted.targetHost,
   targetPort: persisted.targetPort,
+  proxyHost: persisted.proxyHost,
   proxyPort: persisted.proxyPort,
 });
 
@@ -44,9 +48,9 @@ webApp.get('*', (_req: any, res: any) => {
 
 server.on('request', webApp);
 
-server.listen(WEB_PORT, () => {
-  console.log(`Cache Hunter Web App running on http://localhost:${WEB_PORT}`);
-  console.log(`Proxy port: ${persisted.proxyPort}`);
+server.listen({ port: WEB_PORT, host: WEB_HOST || undefined }, () => {
+  console.log(`Cache Hunter Web App running on http://${WEB_HOST || 'localhost'}:${WEB_PORT}`);
+  console.log(`Proxy listening on ${persisted.proxyHost || 'all interfaces'}:${persisted.proxyPort}`);
   console.log(`Default target: ${persisted.targetHost}:${persisted.targetPort}`);
   console.log(`Data directory: ${DATA_DIR}`);
 

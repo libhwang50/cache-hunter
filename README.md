@@ -30,7 +30,9 @@ Harness → Proxy (localhost:8787) → OpenAI-API endpoint (127.0.0.1:8000)
 Set via environment variables (or persisted from the UI):
 - `TARGET_HOST` (default: `127.0.0.1`)
 - `TARGET_PORT` (default: `8000`)
+- `PROXY_HOST` (optional: proxy listening address; defaults to all interfaces)
 - `PROXY_PORT` (default: `8787`)
+- `WEB_HOST` (optional: web UI listening address; defaults to all interfaces)
 - `WEB_PORT` (default: `4000`)
 
 ## Database Schema

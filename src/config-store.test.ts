@@ -16,7 +16,7 @@ describe('config-store', () => {
     rmSync(TEST_DIR, { recursive: true, force: true })
   })
 
-  const envFallback = { targetHost: 'fallback.host', targetPort: 9999, proxyPort: 7777 }
+  const envFallback = { targetHost: 'fallback.host', targetPort: 9999, proxyHost: '0.0.0.0', proxyPort: 7777 }
 
   it('returns env fallback when no config file exists', () => {
     const cfg = loadProxyConfig(TEST_DIR, envFallback)
@@ -24,7 +24,7 @@ describe('config-store', () => {
   })
 
   it('reads config from file when it exists', () => {
-    const saved = { targetHost: '10.0.0.1', targetPort: 8080, proxyPort: 8888 }
+    const saved = { targetHost: '10.0.0.1', targetPort: 8080, proxyHost: '127.0.0.1', proxyPort: 8888 }
     saveProxyConfig(TEST_DIR, saved)
 
     const loaded = loadProxyConfig(TEST_DIR, envFallback)
@@ -38,6 +38,7 @@ describe('config-store', () => {
     const loaded = loadProxyConfig(TEST_DIR, envFallback)
     expect(loaded.targetHost).toBe('10.0.0.1')
     expect(loaded.targetPort).toBe(1234)
+    expect(loaded.proxyHost).toBe(envFallback.proxyHost)
     expect(loaded.proxyPort).toBe(envFallback.proxyPort)
   })
 
@@ -53,7 +54,7 @@ describe('config-store', () => {
   })
 
   it('writes valid JSON to disk', () => {
-    const cfg = { targetHost: 'a.b.c', targetPort: 1111, proxyPort: 2222 }
+    const cfg = { targetHost: 'a.b.c', targetPort: 1111, proxyHost: '::1', proxyPort: 2222 }
     saveProxyConfig(TEST_DIR, cfg)
 
     const raw = readFileSync(getConfigPath(TEST_DIR), 'utf-8')

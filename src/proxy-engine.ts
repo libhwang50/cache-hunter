@@ -9,6 +9,7 @@ export function concatUtf8(chunks: readonly Buffer[]): { raw: Buffer; text: stri
 export interface ProxyEngineConfig {
   targetHost: string
   targetPort: number
+  proxyHost?: string
   proxyPort: number
 }
 
@@ -53,7 +54,10 @@ export class ProxyEngine extends EventEmitter {
       (config.targetHost !== undefined && config.targetHost !== this.config.targetHost) ||
       (config.targetPort !== undefined && config.targetPort !== this.config.targetPort)
     const portChanged = config.proxyPort !== undefined && config.proxyPort !== this.config.proxyPort
+    const hostChanged = config.proxyHost !== undefined &&
+      (config.proxyHost || undefined) !== (this.config.proxyHost || undefined)
     if (this._running && portChanged) throw new Error('Cannot change proxy port while proxy is running')
+    if (this._running && hostChanged) throw new Error('Cannot change proxy host while proxy is running')
     Object.assign(this.config, config)
     if (this._running && targetChanged) this.fetchActiveModel()
   }
@@ -67,7 +71,7 @@ export class ProxyEngine extends EventEmitter {
 
     return new Promise((resolve, reject) => {
       this.server = createServer((req, res) => this.handleRequest(req, res))
-      this.server.listen(this.config.proxyPort, () => {
+      this.server.listen({ port: this.config.proxyPort, host: this.config.proxyHost || undefined }, () => {
         const addr = this.server!.address()
         if (addr && typeof addr === 'object') {
           this.config.proxyPort = addr.port
